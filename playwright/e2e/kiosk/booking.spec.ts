@@ -16,7 +16,7 @@ import {
 } from '../../support/helpers'
 
 test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
-  test('N01 - O catálogo mostra os 10 rovers em ordem crescente de diária', async ({ app }) => {
+  test('N01 - O catálogo mostra os 10 rovers em ordem crescente de diária', { tag: '@N01' }, async ({ app }) => {
     // Arrange & Act
     await app.kiosk.startPage.go()
     await app.kiosk.startPage.startRental()
@@ -37,7 +37,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     ])
   })
 
-  test('N02 - Um rover com reserva confirmada aparece como "Indisponível", sem preço e sem poder ser escolhido', async ({ app }) => {
+  test('N02 - Um rover com reserva confirmada aparece como "Indisponível", sem preço e sem poder ser escolhido', { tag: '@N02' }, async ({ app }) => {
     // Arrange
     const rover = await freeRoverByCode('RVR-001')
     const customer = buildCustomer()
@@ -73,7 +73,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('N03 - O total para 1, 2 e 3 diárias, com 1 diária como escolha inicial', async ({ app }) => {
+  test('N03 - O total para 1, 2 e 3 diárias, com 1 diária como escolha inicial', { tag: '@N03' }, async ({ app }) => {
     // Arrange
     const rover = await freeRoverByCode('RVR-021') // Vega S (USD 52.00)
 
@@ -98,7 +98,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     await expect(app.kiosk.daysPage.orderTotal).toHaveText('USD 156.00')
   })
 
-  test('N04 - A reserva confirmada mostra o recibo completo, com o passaporte em maiúsculas e sem e-mail nem data de nascimento', async ({ app }) => {
+  test('N04 - A reserva confirmada mostra o recibo completo, com o passaporte em maiúsculas e sem e-mail nem data de nascimento', { tag: '@N04' }, async ({ app }) => {
     // Arrange
     const rover = await freeRoverByCode('RVR-005') // Orion (USD 60.00)
     const customer = buildCustomer({
@@ -139,7 +139,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('N05 - Depois da reserva, o rover fica indisponível no catálogo', async ({ app }) => {
+  test('N05 - Depois da reserva, o rover fica indisponível no catálogo', { tag: '@N05' }, async ({ app }) => {
     // Arrange
     const rover = await freeRoverByCode('RVR-020') // Pulsar RS (USD 54.00)
     const customer = buildCustomer()
@@ -165,7 +165,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('N06 - Idade mínima no limite: 18 anos completos hoje confirma; um dia a menos recusa', async ({ app }) => {
+  test('N06 - Idade mínima no limite: 18 anos completos hoje confirma; um dia a menos recusa', { tag: '@N06' }, async ({ app }) => {
     // Arrange
     const rover = await freeRoverByCode('RVR-011') // Artemis One (USD 56.00)
     const underAgeBirthDate = birthDateForAge(18, 'br', 1) // Completa 18 anos amanhã (1 dia a menos)
@@ -197,7 +197,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('N07 - Validação dos campos com valores-limite (nome 3 e 120, passaporte 5 e 30, e-mail inválido), sem perder os demais dados', async ({ app }) => {
+  test('N07 - Validação dos campos com valores-limite (nome 3 e 120, passaporte 5 e 30, e-mail inválido), sem perder os demais dados', { tag: '@N07' }, async ({ app }) => {
     // Arrange
     const rover = await freeRoverByCode('RVR-012') // Halo (USD 62.00)
     const validBirthDate = birthDateForAge(25, 'br')
@@ -270,7 +270,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('N08 - Um passaporte com reserva confirmada é recusado, com mensagem e dados mantidos', async ({ app }) => {
+  test('N08 - Um passaporte com reserva confirmada é recusado, com mensagem e dados mantidos', { tag: '@N08' }, async ({ app }) => {
     // Arrange - RVR-013 (Umbra) possui reserva ativa para o passaporte, e cliente tenta reservar RVR-006 (Selene LX)
     const occupiedRover = await freeRoverByCode('RVR-013')
     const targetRover = await freeRoverByCode('RVR-006')
@@ -314,7 +314,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('N09 - O rover é reservado por outra pessoa enquanto o cliente preenche os dados: a confirmação é recusada', async ({ app }) => {
+  test('N09 - O rover é reservado por outra pessoa enquanto o cliente preenche os dados: a confirmação é recusada', { tag: '@N09' }, async ({ app }) => {
     // Arrange
     const rover = await freeRoverByCode('RVR-014') // Atlas XL (USD 70.00)
     const myCustomer = buildCustomer()
@@ -357,7 +357,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('N10 - A consulta encontra a reserva pelo código e pelo passaporte, ignorando maiúsculas e espaços nas pontas', async ({ app }) => {
+  test('N10 - A consulta encontra a reserva pelo código e pelo passaporte, ignorando maiúsculas e espaços nas pontas', { tag: '@N10' }, async ({ app }) => {
     // Arrange
     const rover = await freeRoverByCode('RVR-022') // Meteor GT (USD 64.00)
     const customer = buildCustomer()
@@ -406,7 +406,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('N11 - A consulta não encontra reserva cancelada nem valor parcial: "Nenhuma reserva encontrada"', async ({ app }) => {
+  test('N11 - A consulta não encontra reserva cancelada nem valor parcial: "Nenhuma reserva encontrada"', { tag: '@N11' }, async ({ app }) => {
     // Arrange
     const rover = await getRoverByCode('RVR-005')
     const cancelledCustomer = buildCustomer()
@@ -451,7 +451,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('N12 - A consulta exige o campo preenchido', async ({ app }) => {
+  test('N12 - A consulta exige o campo preenchido', { tag: '@N12' }, async ({ app }) => {
     // Arrange
     await app.kiosk.lookupPage.go()
 
@@ -462,7 +462,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     await expect(app.kiosk.lookupPage.queryError).toHaveText('Informe o passaporte ou o código da reserva')
   })
 
-  test('B1 - Depois de 75 s sem toque aparece "Ainda está aí?" e, sem resposta em 15 s, o Kiosk volta ao início', async ({ app, page }) => {
+  test('B1 - Depois de 75 s sem toque aparece "Ainda está aí?" e, sem resposta em 15 s, o Kiosk volta ao início', { tag: '@B1' }, async ({ app, page }) => {
     // Arrange - instala o controle de relógio do Playwright antes da navegação
     await page.clock.install()
     await app.kiosk.lookupPage.go()
@@ -487,7 +487,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     await expect(app.kiosk.startPage.slogan).toBeVisible()
   })
 
-  test('B2 - O recibo volta sozinho ao início depois de 60 s', async ({ app, page }) => {
+  test('B2 - O recibo volta sozinho ao início depois de 60 s', { tag: '@B2' }, async ({ app, page }) => {
     // Arrange - instala o controle de relógio e abre uma reserva no recibo via consulta
     await page.clock.install()
     const rover = await getRoverByCode('RVR-005')
@@ -532,7 +532,7 @@ test.describe('Kiosk - Escopo de Automação (N01 a N12)', () => {
     }
   })
 
-  test('B3 - Quando o termo da consulta corresponde a um código de reserva e a um passaporte, o código tem prioridade', async ({ app }) => {
+  test('B3 - Quando o termo da consulta corresponde a um código de reserva e a um passaporte, o código tem prioridade', { tag: '@B3' }, async ({ app }) => {
     // Arrange - Termo compartilhado no formato LR-XXXXXX (válido tanto como reservation_code quanto como passaporte de 9 chars)
     const sharedTerm = generateReservationCode()
     const secondCode = generateReservationCode()
