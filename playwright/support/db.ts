@@ -91,6 +91,63 @@ export async function freeRoverByCode(code: string) {
   return rover
 }
 
+export async function getAvailableRover(preferredCode?: string, excludeIds: string[] = []): Promise<Rover> {
+  if (preferredCode) {
+    return await freeRoverByCode(preferredCode)
+  }
+
+  const occupiedRows = await db
+    .selectFrom('orders')
+    .select('roverId')
+    .where('status', '=', 'confirmed')
+    .execute()
+
+  const occupiedIds = new Set(occupiedRows.map((row) => row.roverId))
+  for (const id of excludeIds) {
+    occupiedIds.add(id)
+  }
+
+  const rovers = await db
+    .selectFrom('rovers')
+    .selectAll()
+    .orderBy('dailyRate', 'asc')
+    .execute()
+
+  // Evita usar os rovers com asserções específicas de modelo/diária (RVR-021, RVR-005)
+  // quando outros rovers livres estiverem disponíveis, reduzindo risco de colisão em paralelo.
+  const reservedForSpecificTests = new Set(['RVR-021', 'RVR-005'])
+  const freeRovers = rovers.filter((rover) => !occupiedIds.has(rover.id!))
+  const chosen =
+    freeRovers.find((rover) => !reservedForSpecificTests.has(rover.code)) ??
+    freeRovers[0]
+
+  if (!chosen) {
+    throw new Error('Nenhum rover disponível encontrado no banco para o teste.')
+  }
+
+  return {
+    ...chosen,
+    dailyRate: Number(chosen.dailyRate),
+  }
+}
+
+export async function getAnyRover(): Promise<Rover> {
+  const rover = await db
+    .selectFrom('rovers')
+    .selectAll()
+    .orderBy('dailyRate', 'asc')
+    .executeTakeFirst()
+
+  if (!rover) {
+    throw new Error('Nenhum rover encontrado no banco.')
+  }
+
+  return {
+    ...rover,
+    dailyRate: Number(rover.dailyRate),
+  }
+}
+
 export async function deleteAllOrders() {
   await db
     .deleteFrom('orders')
